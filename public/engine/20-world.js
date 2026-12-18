@@ -70,7 +70,7 @@ function refreshShelves(){SH.forEach(s=>{while(s.items.children.length)s.items.r
  const grp={};S.stock.forEach(it=>grp[it.id]=(grp[it.id]||0)+1);let k=0;
  Object.keys(grp).forEach(id=>{const n=Math.min(5,Math.ceil(grp[id]/2));for(let j=0;j<n&&k<slots.length;j++,k++){const[si,y,z]=slots[k],m=new THREE.Mesh(new THREE.BoxGeometry(.5,.3,.34),M({color:CATC[ITEM[id].cat],roughness:.7}));m.position.set(0,y+.17,z);m.castShadow=true;SH[si].items.add(m)}})}
 /* bin / radio table / decor */
-const bin=new THREE.Mesh(new THREE.CylinderGeometry(.4,.34,.9,14),M({color:0x1f7a3a,roughness:.6}));bin.position.set(4.6,.45,4.2);bin.castShadow=true;scene.add(bin);COL.push({a:[4.2,3.8],b:[5,4.6]});
+const bin=new THREE.Mesh(new THREE.CylinderGeometry(.4,.34,.9,14),M({color:0x1f7a3a,roughness:.6}));bin.position.set(4.6,.45,4.2);scene.add(bin);GLB.load('models/trash_bin.glb',b=>{bin.material.visible=false;const w=fitGLB(b,{h:.95});w.position.set(4.6,0,4.2);scene.add(w)});COL.push({a:[4.2,3.8],b:[5,4.6]});
 bx(1.4,.8,.5,0,.4,-4.6,M({color:0x4a3a2a,roughness:.7}),1);
 const radioG=new THREE.Group();radioG.position.set(0,.8,-4.55);scene.add(radioG);const radioHit=bx(1.4,.8,.5,0,.4,-4.6,new THREE.MeshBasicMaterial({visible:false}));
 const cone=new THREE.Mesh(new THREE.CylinderGeometry(.13,.07,.03,18),M({color:0x1a1a1a,roughness:.9}));cone.rotation.x=Math.PI/2;cone.position.set(0,.26,.17);const dust=new THREE.Mesh(new THREE.SphereGeometry(.035,10,8),metalM);dust.position.set(0,.26,.19);
@@ -98,7 +98,7 @@ function makeCar(color,def){def=def||{};const g=new THREE.Group(),U=g.userData,p
  const hl=new THREE.MeshStandardMaterial({color:0xfff8e0,emissive:0xfff8e0,emissiveIntensity:.8}),tl=new THREE.MeshStandardMaterial({color:0x880000,emissive:0xff1111,emissiveIntensity:.7});
  [-1,1].forEach(s=>{const a=new THREE.Mesh(new THREE.BoxGeometry(.32,.1,.05),hl);a.position.set(s*.6,.68,2.12);const b=new THREE.Mesh(new THREE.BoxGeometry(.32,.1,.05),tl);b.position.set(s*.6,.7,-2.12);g.add(a,b)});
  const sp=new THREE.Group();sp.add(new THREE.Mesh(new THREE.BoxGeometry(1.6,.05,.32),darkM));[-.6,.6].forEach(x=>{const p=new THREE.Mesh(new THREE.BoxGeometry(.05,.2,.1),darkM);p.position.set(x,-.1,0);sp.add(p)});sp.position.set(0,1.0,-1.95);sp.visible=false;g.add(sp);U.spoiler=sp;if(def.glb)carGLB(def,g);else withGLB(def,g);return g}
-function carGLB(def,g){const U=g.userData;GLB.load(def.glb,m=>{g.children.slice().forEach(c=>{if(c!==U.spoiler)g.remove(c)});m.traverse(o=>{if(!o.isMesh)return;o.castShadow=o.receiveShadow=true;const n=((o.material&&o.material.name)||'').toLowerCase();if(n.indexOf('body')>=0)o.material=U.paint;else if(n.indexOf('glass')>=0)o.material=U.glass});g.add(m);const b=new THREE.Box3().setFromObject(m);U.spoiler.position.set(0,b.max.y*.8,b.min.z+.3);GLB.load('models/spoiler.glb',s=>{U.spoiler.children.slice().forEach(c=>U.spoiler.remove(c));const w=fitGLB(s,{w:(b.max.x-b.min.x)*.78});U.spoiler.add(w)})})}
+function carGLB(def,g){const U=g.userData;GLB.load(def.glb,m=>{g.children.slice().forEach(c=>{if(c!==U.spoiler)g.remove(c)});m.traverse(o=>{if(!o.isMesh)return;o.castShadow=o.receiveShadow=true;const n=((o.material&&o.material.name)||'').toLowerCase();if(n.indexOf('body')>=0)o.material=U.paint;else if(n.indexOf('glass')>=0)o.material=U.glass});if(def.flip)m.rotation.y=Math.PI;m.updateMatrixWorld(true);const b=new THREE.Box3().setFromObject(m);g.add(m);U.spoiler.position.set(0,b.max.y*.82,b.min.z+.32);U.noSpoiler=!!def.noSpoiler;if(def.noSpoiler){U.spoiler.children.slice().forEach(c=>U.spoiler.remove(c));return}GLB.load('models/spoiler.glb',s=>{U.spoiler.children.slice().forEach(c=>U.spoiler.remove(c));const w=fitGLB(s,{w:(b.max.x-b.min.x)*.78});U.spoiler.add(w)})})}
 function applyCarMods(g,job){const U=g.userData,m=job.mods||{};U.glass.opacity=m.tint?.82:.32;U.glass.color.set(m.tint?0x05080b:0x1b2733);U.paint.clearcoatRoughness=m.ppf?0:.08;U.paint.roughness=m.ppf?.14:.28;U.spoiler.visible=!!m.spoiler}
 const BAY=[{x:1,z:-.3},{x:-3.2,z:-.3}];
 /* traffic */
@@ -119,7 +119,7 @@ function dropCarry(){if(!CARRY)return;const{type,obj,data}=CARRY;cam.remove(obj)
 function consumeCarry(){const o=CARRY.obj;cam.remove(o);setCarry(null)}
 /* trash */
 const trMat=[M({color:0x8a6a45,roughness:.9}),M({color:0x2a5a8a,roughness:.3}),M({color:0x111,roughness:.8}),M({color:0x222,roughness:.95}),M({color:0xaaa,roughness:.4,metalness:.6})];
-function trashMesh(k){const m=[()=>new THREE.BoxGeometry(.5,.3,.4),()=>new THREE.CylinderGeometry(.06,.06,.25,8),()=>new THREE.TorusGeometry(.28,.1,8,16),()=>new THREE.SphereGeometry(.22,8,6),()=>new THREE.CylinderGeometry(.05,.05,.12,8)][k%5]();const o=new THREE.Mesh(m,trMat[k%5]);o.castShadow=true;if(k%5===2){o.rotation.x=Math.PI/2}const g=new THREE.Group();o.position.y=k%5===2?.12:.15;g.add(o);return g}
+function trashMesh(k){const m=[()=>new THREE.BoxGeometry(.5,.3,.4),()=>new THREE.CylinderGeometry(.06,.06,.25,8),()=>new THREE.TorusGeometry(.28,.1,8,16),()=>new THREE.SphereGeometry(.22,8,6),()=>new THREE.CylinderGeometry(.05,.05,.12,8)][k%5]();const o=new THREE.Mesh(m,trMat[k%5]);o.castShadow=true;if(k%5===2){o.rotation.x=Math.PI/2}const g=new THREE.Group();o.position.y=k%5===2?.12:.15;g.add(o);if(k%5===0||k%5===3)GLB.load('models/trash_bags.glb',b=>{g.remove(o);const w=fitGLB(b,{h:.55});w.rotation.y=k;g.add(w)});return g}
 function regTrash(obj,data){data.e=addIA(obj,()=>'['+'E] '+t('e_pick'),()=>pickUp('trash',obj,data,data.e),2.8)}
 function spawnTrash(idx,x,z,k){const g=trashMesh(k);g.position.set(x,0,z);g.rotation.y=rnd(0,6);dyn.add(g);regTrash(g,{idx});return g}
 const TRR=seeded(1337),TRS=[];for(let i=0;i<16;i++){let x,z;do{x=(TRR()-.5)*10.6;z=(TRR()-.5)*8.6}while(Math.abs(x-BAY[0].x)<1.2&&Math.abs(z-BAY[0].z)<2.6||x<-3.5&&z<-3||x>4.4);TRS.push([x,z])}
@@ -187,11 +187,11 @@ sIA(plate(-2.9,1.3,4.97),()=>'[E] '+t(S.lightsOn?'e_lightsoff':'e_lightson'),()=
 const contM=M({color:0x2f5b8a,roughness:.5},.9);
 bx(8,.1,10,10.6,-.05,0,M({color:0x6b665d,roughness:1},.3));
 const houseG=new THREE.Group();houseG.position.set(10,0,0);scene.add(houseG);
-const houseBox=bx(3.1,2.3,5,0,1.15,0,M({color:0xb9a98f,roughness:.8}),0,houseG);const houseCol={a:[8.4,-2.6],b:[11.6,1.9]};COL.push(houseCol);
-function loadHouseExt(cb){GLB.load('models/house.glb',m=>{if(houseBox.parent)houseG.remove(houseBox);const w=fitGLB(m,{l:4.98});w.rotation.y=Math.PI;houseG.add(w);w.userData.ext=1;cb&&cb()})}
-const cityG=new THREE.Group();cityG.position.set(0,0,14.7);scene.add(cityG);
-function loadCity(cb){GLB.load('models/city.glb',m=>{cityG.add(m);cb&&cb()})}
-const houseTrig=new THREE.Mesh(new THREE.BoxGeometry(1.4,2.1,.8),new THREE.MeshBasicMaterial({visible:false}));houseTrig.position.set(10,1.05,2.2);scene.add(houseTrig);
+const houseBox=bx(5,3.6,8,0,1.8,0,M({color:0xb9a98f,roughness:.8}),0,houseG);const houseCol={a:[7.4,-4.2],b:[12.6,3.3]};COL.push(houseCol);
+function loadHouseExt(cb){GLB.load('models/house.glb',m=>{if(houseBox.parent)houseG.remove(houseBox);const w=fitGLB(m,{l:8});w.rotation.y=Math.PI;houseG.add(w);w.userData.ext=1;cb&&cb()})}
+const cityG=new THREE.Group();
+function loadCity(cb){cb&&cb()}
+const houseTrig=new THREE.Mesh(new THREE.BoxGeometry(1.8,2.2,1),new THREE.MeshBasicMaterial({visible:false}));houseTrig.position.set(10,1.1,4.4);scene.add(houseTrig);
 sIA(houseTrig,()=>'[E] '+t('e_enter'),()=>enterHouse(),4.5);
 function updCD(){}
 /* sky */
