@@ -93,7 +93,7 @@ ppf:{pay:[420,620],lv:2,w:3,steps:[['prep'],['ppf','ppf']]},
 audio1:{pay:[650,900],lv:2,w:3,steps:[['panels'],['mount'],['wire'],['test']],slots:['FLm','FRm','SUB','AMP']},
 audio2:{pay:[1100,1500],lv:3,w:3,steps:[['panels'],['mount'],['wire'],['test']],slots:['FLm','FRm','FLt','FRt','SUB','AMP']}};
 const SLOTTYPE=z=>z==='SUB'?'sub':z==='AMP'?'amp':z.endsWith('t')?'tw':'mid';
-const CARDEFS=['Civic Type R','Golf GTI','BMW M3','Mustang GT','Supra','Lancer Evo','Corolla','Camry','Charger','370Z'].map(name=>({name})),COLORS=[0xc41e3a,0x1e5bc4,0xe8e8e8,0x111111,0xf2b705,0x2f8f4e,0x8a8a92];
+const CARDEFS=[['Zephyr RS','falcon'],['Pixie S','pixie'],['Vesper GT','vesper'],['Zippy 1.4','zippy'],['Voyager LX','voyager'],['Ridgeback 4x4','ridgeback'],['Hauler 500','hauler'],['Aurora SE','aurora'],['Summit X','summit'],['Drifter Wagon','drifter'],['Mini Dot','lp1'],['City Bee','lp2'],['Roadster Lite','lp3'],['Cargo Mini','lp4']].map(([name,f])=>({name,glb:'models/car_'+f+'.glb',fit:{l:f==='pixie'?3.5:f==='hauler'?5:f==='falcon'?4:4.3}})),COLORS=[0xc41e3a,0x1e5bc4,0xe8e8e8,0x111111,0xf2b705,0x2f8f4e,0x8a8a92];
 const NAMES=['Karim','Sofia','Omar','Lina','Yassine','Mia','Jack','Nadia','Amine','Chloe','Rayan','Dina'];
 /* ---- state ---- */
 const newState=()=>({v:1,money:1200,rep:0,clout:0,day:1,min:8*60,tools:false,lights:[0,0,0,0],shelf2:false,cleaned:[],xtrash:0,stock:[],orders:[],boxes:[],offers:[],jobs:[],cart:[],nextOffer:25,posts:[],photos:[],unpaid:[],market:null,
