@@ -63,3 +63,11 @@ body.touch .touch-ui{display:block}body.ui-open .touch-ui{display:none}
 .t-btn{position:absolute;width:62px;height:62px;border-radius:50%;background:#000a;border:2px solid #ffffff55;color:#fff;font-size:22px;font-weight:700;pointer-events:auto;touch-action:none;padding:0}
 .t-btn:active{background:var(--ac);color:#111}
 body.rtl .t-joy{left:auto;right:24px}
+
+#loading{position:fixed;inset:0;z-index:20;background:radial-gradient(circle at 50% 40%,#1c2a3a,#06090e);display:flex;align-items:center;justify-content:center;color:#fff;font-family:system-ui,sans-serif}
+#loading .ldbox{width:min(80vw,420px);text-align:center}
+#ldtitle{font-size:min(9vw,44px);font-weight:800;letter-spacing:.12em;color:#ff7a1a;margin-bottom:22px}
+#ldtxt{font-size:15px;opacity:.85;margin-bottom:12px;min-height:1.4em}
+.ldbar{height:8px;border-radius:6px;background:#ffffff22;overflow:hidden}
+.ldbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ff7a1a,#ffc14a);transition:width .25s}
+#ldtip{margin-top:16px;font-size:12px;opacity:.5}

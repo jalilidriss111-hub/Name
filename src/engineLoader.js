@@ -1,6 +1,6 @@
 // Loads the game engine (plain scripts in /public/engine) and every mod listed in /public/mods/mods.json.
 // Engine files are classic scripts sharing one scope, so they stay editable WITHOUT rebuilding the React app.
-const ENGINE = ['00-core', '10-audio', '20-world', '30-logic', '40-pc-system', '50-ui', '60-input']
+const ENGINE = ['00-core', '10-audio', '20-world', '25-house', '30-logic', '40-pc-system', '50-ui', '60-input']
 
 function loadScript(src) {
   return new Promise((res, rej) => {

@@ -20,6 +20,7 @@ export default function App() {
       <div id="pc" className="ov hide"><div className="win big"><div className="bar"><b id="pctitle" /><span id="pcclock" className="mu" /><button data-a="closepc">✕</button></div><div className="pcbody"><nav id="pcnav" /><main id="pcmain" /></div></div></div>
       <div id="job" className="ov hide"><div className="win big"><div className="bar"><b id="jobtitle" /><button data-a="closejob">✕</button></div><div id="jobmain" /></div></div>
       <div id="modal" className="ov hide" style={{ zIndex: 9 }}><div className="win" id="modalwin" /></div>
+      <div id="loading" className="hide"><div className="ldbox"><div id="ldtitle">MODGARAGE</div><div id="ldtxt" /><div className="ldbar"><i id="ldbar" /></div><div id="ldtip" /></div></div>
       <div id="fade" />
       <TouchControls />
     </>
