@@ -55,7 +55,7 @@ function trailerUpdate(dt){cineT+=dt;const T=cineT,L=(a,b,u)=>lerp(a,b,clamp(u,0
 /* loop */
 let last=performance.now(),hT=0,uT=0,sT=0,ambT=0;
 function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/1000);last=now;
- updateDoor(dt);updCD(dt);
+ updateDoor(dt);updCD(dt);if(WK&&WK.g.visible&&!HOME){WK.mx.update(dt);WK.g.rotation.y=Math.atan2(P.x-WK.g.position.x,P.z-WK.g.position.z)}
  if(G.mode==='cine'){cineUpdate(dt);if(TR){audioFrame(dt,false,S.weather);const rd=E.low*SET.music;cone.position.z=.17+rd*.03*SET.cone}}
  else if(G.mode==='menu'){const a=now/7000;cam.position.set(Math.sin(a)*14,3.2,13+Math.cos(a)*2);cam.lookAt(0,1.6,2)}
  else{

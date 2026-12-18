@@ -114,7 +114,7 @@ const stockN=id=>S.stock.filter(i=>i.id===id).length;
 function takeStock(id,tier){const i=S.stock.findIndex(x=>x.id===id&&(tier===undefined||x.tier===tier));if(i<0)return null;return S.stock.splice(i,1)[0]}
 function setCarry(c){CARRY=c;$('#carry').textContent=c?(c.type==='box'?'📦':'🗑')+'  [Q]':''}
 const hid=(o,k,v)=>{Object.defineProperty(o,k,{value:v,writable:true,enumerable:false,configurable:true});return v};
-function pickUp(type,obj,data,e){if(CARRY){toast(t('e_empty'),'bad');return}rmIA(e);dyn.remove(obj);cam.add(obj);obj.position.set(.32,-.34,-.75);obj.rotation.set(0,.5,0);obj.scale.setScalar(.65);setCarry({type,obj,data});sfx('tick')}
+function pickUp(type,obj,data,e){if(CARRY){toast(t('e_empty'),'bad');return}rmIA(e);dyn.remove(obj);cam.add(obj);obj.position.set(.32,-.34,-.75);obj.rotation.set(0,.5,0);obj.scale.setScalar(.65);setCarry({type,obj,data});if(type==='trash')playTrash();else sfx('tick')}
 function dropCarry(){if(!CARRY)return;const{type,obj,data}=CARRY;cam.remove(obj);const d=new THREE.Vector3();cam.getWorldDirection(d);obj.scale.setScalar(1);obj.position.set(clamp(cam.position.x+d.x*1.2,-5.6,5.6),type==='box'?.2:.1,clamp(cam.position.z+d.z*1.2,-4.6,12));obj.rotation.set(0,rnd(0,6),0);dyn.add(obj);setCarry(null);type==='box'?regBox(obj,data):regTrash(obj,data)}
 function consumeCarry(){const o=CARRY.obj;cam.remove(o);setCarry(null)}
 /* trash */
@@ -138,7 +138,7 @@ function unloadBox(box){stockItems(box);consumeCarry();sfx('box');spawnExtraTras
 const carMesh=[null,null];let carCols=[null,null];
 function removeCols(){carCols.forEach(c=>{const i=COL.indexOf(c);if(i>=0)COL.splice(i,1)});carCols=[null,null]}
 function radioModel(){const r=S.decor.radio,tr=r?(r.tier|0):-1;if(radioG.userData.tr===tr||tr<0)return;radioG.userData.tr=tr;const wood=tr>=2;GLB.load(wood?'models/spk_wood.glb':'models/spk_sealed.glb',m=>{(radioG.userData.m||[]).forEach(o=>radioG.remove(o));const w=fitGLB(m,{h:wood?.6:.5});if(wood)w.rotation.y=Math.PI;radioG.add(w);radioG.userData.m=[w];radioG.children[0].visible=false;cone.visible=false;dust.visible=false})}
-function syncWorld(soft){radioModel();
+function syncWorld(soft){radioModel();if(typeof workerSync==='function')workerSync();
  if(!soft){applyStyles();dyn.children.slice().forEach(o=>dyn.remove(o));IA.length=0;IA.push(...STATIC_IA);removeCols();carMesh.fill(null);
   TRS.forEach(([x,z],i)=>{if(!S.cleaned.includes(i))spawnTrash(i,x,z,i)});for(let i=0;i<S.xtrash;i++)spawnExtraTrash();S.boxes.forEach((b,i)=>spawnBox(b,i));
   S.jobs.forEach(j=>{if(j.bay>=0&&j.bay<S.up.bays)spawnCar(j)})}
@@ -154,7 +154,7 @@ sIA(pcG,()=>'[E] '+t('e_use'),()=>openPC(),3.4);
 SH.forEach((s,i)=>sIA(s.g,()=>{if(i===1&&!S.shelf2)return'[E] '+t('e_kit')+(stockN('shelfkit')?'':' ('+nm('shelfkit')+')');return CARRY&&CARRY.type==='box'?'[E] '+t('e_place'):'['+'E] '+t('e_shelf')+': '+S.stock.length},()=>{
  if(i===1&&!S.shelf2){if(takeStock('shelfkit')){S.shelf2=true;sfx('ratchet');syncWorld(true);toast('✔','ok')}else toast(t('need_part',nm('shelfkit')),'bad');return}
  if(CARRY&&CARRY.type==='box')unloadBox(CARRY.data);else{const g={};S.stock.forEach(x=>g[nm(x)]=(g[nm(x)]||0)+1);toast(S.stock.length?Object.entries(g).map(([k,v])=>k+' ×'+v).join(' · '):t('nostock'))}},3.6));
-sIA(bin,()=>CARRY&&CARRY.type==='trash'?'[E] '+t('e_trash'):null,()=>{const d=CARRY.data;if(d.idx>=0)S.cleaned.push(d.idx);else S.xtrash=Math.max(0,S.xtrash-1);consumeCarry();sfx('trash');syncWorld(true);tutEv('trash')},3);
+sIA(bin,()=>CARRY&&CARRY.type==='trash'?'[E] '+t('e_trash'):null,()=>{const d=CARRY.data;if(d.idx>=0)S.cleaned.push(d.idx);else S.xtrash=Math.max(0,S.xtrash-1);consumeCarry();playTrash();syncWorld(true);tutEv('trash')},3);
 FX.forEach((f,i)=>sIA(f.g,()=>{const k=S.stock.findIndex(x=>ITEM[x.id].light&&x.id!==S.lights[i]),any=S.stock.some(x=>ITEM[x.id].light);if(k>=0||(!S.lights[i]&&any))return'[E] '+t(S.lights[i]?'e_swap':'e_led');return S.lights[i]?'[E] '+t(S.fxOff[i]?'e_on':'e_off'):'[E] '+t('e_led')+' ('+t('need_light')+')'},()=>{
  let k=S.stock.findIndex(x=>ITEM[x.id].light&&x.id!==S.lights[i]);if(k<0&&!S.lights[i])k=S.stock.findIndex(x=>ITEM[x.id].light);
  if(k>=0){const it=S.stock.splice(k,1)[0],old=S.lights[i];if(old)S.stock.push({id:old,tier:1});S.lights[i]=it.id;S.fxOff[i]=0;sfx('ratchet');syncWorld(true);tutEv('led')}
@@ -189,8 +189,14 @@ bx(8,.1,10,10.6,-.05,0,M({color:0x6b665d,roughness:1},.3));
 const houseG=new THREE.Group();houseG.position.set(10,0,0);scene.add(houseG);
 const houseBox=bx(5,3.6,8,0,1.8,0,M({color:0xb9a98f,roughness:.8}),0,houseG);const houseCol={a:[7.4,-4.2],b:[12.6,3.3]};COL.push(houseCol);
 function loadHouseExt(cb){GLB.load('models/house.glb',m=>{if(houseBox.parent)houseG.remove(houseBox);const w=fitGLB(m,{l:8});w.rotation.y=Math.PI;houseG.add(w);w.userData.ext=1;cb&&cb()})}
-const cityG=new THREE.Group();
-function loadCity(cb){cb&&cb()}
+const cityG=new THREE.Group();scene.add(cityG);let cityCols=[];
+function loadCity(cb){cityG.clear();cityCols.forEach(c=>{const i=COL.indexOf(c);if(i>=0)COL.splice(i,1)});cityCols=[];let sd=7;const rn=()=>(sd=(sd*16807)%2147483647)/2147483647;
+ const P_=[[-22,24.5,Math.PI],[-9,24.5,Math.PI],[5,24.5,Math.PI],[20,24.5,Math.PI],[-10,-12,0],[4,-12,0],[17,-12,0],[-16.5,-3,Math.PI/2],[24,-6,-Math.PI/2]];let n=0;
+ const next=()=>{if(n>=P_.length){GLB.load('models/busstop.glb',m=>{const w=fitGLB(m,{l:4.2});w.rotation.y=-Math.PI/2;w.position.set(12.8,0,7.4);cityG.add(w);const c={a:[11.2,6.8],b:[14.4,8]};COL.push(c);cityCols.push(c);cb&&cb()});return}
+  const [x,z,yaw]=P_[n++];const k=1+Math.floor(rn()*7);GLB.load('models/bld_b'+k+'.glb',m=>{const w=fitGLB(m,{});w.scale.setScalar(2.2);w.position.set(x+(rn()-.5)*3,0,z+(rn()-.5)*1.5);w.rotation.y=yaw;cityG.add(w);w.updateMatrixWorld(true);const b=new THREE.Box3().setFromObject(w);const c={a:[b.min.x,b.min.z],b:[b.max.x,b.max.z]};COL.push(c);cityCols.push(c);next()})};
+ next()}
+const busTrig=new THREE.Mesh(new THREE.BoxGeometry(3.4,1.8,1.4),new THREE.MeshBasicMaterial({visible:false}));busTrig.position.set(12.8,.9,7.4);scene.add(busTrig);
+sIA(busTrig,()=>'[E] '+t('e_sit'),()=>{toast(t('soon'),'ok')},4);
 const houseTrig=new THREE.Mesh(new THREE.BoxGeometry(1.8,2.2,1),new THREE.MeshBasicMaterial({visible:false}));houseTrig.position.set(10,1.1,4.4);scene.add(houseTrig);
 sIA(houseTrig,()=>'[E] '+t('e_enter'),()=>enterHouse(),4.5);
 function updCD(){}

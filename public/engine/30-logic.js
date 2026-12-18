@@ -27,7 +27,7 @@ function tickGame(dt){
  S.min+=dt*2;S.need.energy=Math.max(0,S.need.energy-dt*.06);S.need.hygiene=Math.max(0,S.need.hygiene-dt*.03);if(S.need.energy<15&&!tickGame.w){tickGame.w=1;toast(t('tired'),'bad')}if(S.need.energy>40)tickGame.w=0;MG.emit('tick',dt);if(S.min>=1440){S.min-=1440;newDay()}
  S.nextOffer-=dt;if(S.nextOffer<=0){if(S.offers.length<6)makeOffer(!S.firstOffer&&(S.firstOffer=true));S.nextOffer=rnd(25,58)}
  for(let i=S.orders.length-1;i>=0;i--){const o=S.orders[i];o.t-=dt;if(o.t<=0){S.orders.splice(i,1);const box={id:S.nid++,items:o.items,opened:false};S.boxes.push(box);spawnBox(box);sfx('msg');toast(t('delivered'),'ok')}}
- if(S.up.worker){wkT+=dt;if(wkT>18){wkT=0;const b=S.boxes.find(x=>!(CARRY&&CARRY.data===x));if(b){stockItems(b);if(b.o){dyn.remove(b.o);rmIA(b.e)}S.xtrash++;spawnExtraTrash();syncWorld(true)}else if(S.xtrash||S.cleaned.length<16){if(S.xtrash)S.xtrash--;else S.cleaned.push([...Array(16).keys()].find(i=>!S.cleaned.includes(i)));syncWorld(false)}}}
+ if(S.up.worker){wkT+=dt;if(wkT>18){wkT=0;toast(t('wk_done'),'ok');const b=S.boxes.find(x=>!(CARRY&&CARRY.data===x));if(b){stockItems(b);if(b.o){dyn.remove(b.o);rmIA(b.e)}S.xtrash++;spawnExtraTrash();syncWorld(true)}else if(S.xtrash||S.cleaned.length<16){if(S.xtrash)S.xtrash--;else S.cleaned.push([...Array(16).keys()].find(i=>!S.cleaned.includes(i)));syncWorld(false)}}}
  let L=0;S.posts.forEach(p=>{if(p.likes<p.target){p.likes=Math.min(p.target,p.likes+Math.max(1,Math.round((p.target-p.likes)*.06*dt)));p.views=p.likes*8}L+=p.likes});S.clout=Math.round(L/8);
  const lv=level();if(lv>S.lvSeen){S.lvSeen=lv;toast(t('lvup'),'ok');sfx('done')}
 }
