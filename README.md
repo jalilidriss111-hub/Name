@@ -47,3 +47,8 @@ Because the engine files are plain scripts, any mod can also read/write globals 
 ## Honest notes
 - The React build itself was not run in the authoring sandbox (no network); the engine logic was tested headless with stubbed 3D APIs. Expect to tune visuals.
 - YouTube links are not supported inside a sandboxed page; local audio files are.
+
+## Bundled models (public/models/)
+cars (car_*.glb, fictional names in CARDEFS), city.glb (small trimmed piece), house.glb (exterior, replaces the container), interior.glb (loaded only inside the house; the whole garage map is disposed while you're in), pc.glb, chair.glb, shelf.glb, couch.glb (outdoor), spoiler.glb, spk_sealed.glb / spk_wood.glb (garage speaker by tier).
+Replace any file with your own GLB of the same name, or change the paths in `CARDEFS` (00-core.js) / `25-house.js`.
+Notes: model orientation (car fronts, chair, house porch, shelf board heights) was set from geometry analysis only, not seen in a real render — adjust `rot` / `fitGLB` args if something faces the wrong way. `low-poly_cars.glb` and `city` beyond the trimmed piece were not used.
